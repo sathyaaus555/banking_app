@@ -48,37 +48,25 @@ body.recording .controls,body.recording .hint{display:none}
  <section class="content" aria-label="Haunted countdown timer">
   <div class="eyebrow">Something is coming</div>
   <h1>THE FINAL COUNTDOWN</h1>
-  <div id="clock" class="clock" role="timer" aria-live="off">05:00</div>
+  <div id="clock" class="clock" role="timer" aria-live="off">01:00</div>
   <div id="end" class="end-message" role="status">TIME IS UP</div>
   <p class="subtitle" id="subtitle">Every second has a shadow</p>
-  <div class="controls" id="controls">
-   <label class="duration">Minutes <input id="minutes" type="number" min="1" max="999" value="5" aria-label="Countdown duration in minutes"></label>
-   <button class="primary" id="start">Start</button>
-   <button id="pause" disabled>Pause</button>
-   <button id="reset">Reset</button>
-   <button id="fullscreen">Full screen</button>
-   <button id="clean">Hide controls</button>
-  </div>
-  <p class="hint">Space = start/pause · R = reset · H = hide/show controls · F = full screen · Esc = exit full screen</p>
+  <div class="controls" id="controls"><button id="pause" type="button">Pause</button></div>
  </section>
 </main>
 <script>
 (()=>{
- const scene=document.getElementById('scene'),clock=document.getElementById('clock'),end=document.getElementById('end'),subtitle=document.getElementById('subtitle'),mins=document.getElementById('minutes'),start=document.getElementById('start'),pause=document.getElementById('pause');
- let remaining=300000,deadline=null,interval=null,running=false,audioCtx=null,announced=false;
- const format=ms=>{let s=Math.ceil(Math.max(0,ms)/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
- function render(){clock.textContent=format(remaining);document.title=format(remaining)+' — Haunted Timer'}
- function sound(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const t=audioCtx.currentTime;[0,.18,.36].forEach((d,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(110-i*15,t+d);o.frequency.exponentialRampToValueAtTime(43,t+d+.45);g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.15,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.6);o.connect(g).connect(audioCtx.destination);o.start(t+d);o.stop(t+d+.65)})}catch(e){}}
- function tick(){if(!running)return;remaining=Math.max(0,deadline-performance.now());render();if(remaining<=0){stop();document.body.classList.add('finished');subtitle.textContent='The darkness has arrived';if(!announced){sound();announced=true}}}
- function stop(){running=false;clearInterval(interval);interval=null;deadline=null;start.disabled=false;pause.disabled=true;start.textContent=remaining<=0?'Restart':'Resume'}
- function begin(){if(remaining<=0){remaining=duration();document.body.classList.remove('finished');subtitle.textContent='Every second has a shadow';announced=false}if(running)return;running=true;deadline=performance.now()+remaining;start.disabled=true;pause.disabled=false;interval=setInterval(tick,40);tick()}
- function duration(){return Math.max(1,Math.min(999,Number(mins.value)||5))*60000}
- function reset(){stop();remaining=duration();announced=false;document.body.classList.remove('finished');subtitle.textContent='Every second has a shadow';start.textContent='Start';render()}
- start.addEventListener('click',begin);pause.addEventListener('click',()=>{if(!running)return;tick();stop()});document.getElementById('reset').addEventListener('click',reset);mins.addEventListener('change',()=>{if(!running)reset()});
- document.getElementById('fullscreen').addEventListener('click',()=>{if(!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>{})}else{document.exitFullscreen?.().catch(()=>{})}});
- const toggle=()=>document.body.classList.toggle('recording');document.getElementById('clean').addEventListener('click',toggle);
- document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.code==='Space'){e.preventDefault();running?(tick(),stop()):begin()}else if(e.key.toLowerCase()==='r')reset();else if(e.key.toLowerCase()==='h')toggle();else if(e.key.toLowerCase()==='f')document.getElementById('fullscreen').click()});
- render();
+const clock=document.getElementById('clock'),subtitle=document.getElementById('subtitle');
+const deadline=performance.now()+60000;
+function tick(){
+ const seconds=Math.ceil(Math.max(0,deadline-performance.now())/1000);
+ const value=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+ clock.textContent=value;document.title=value+' — Haunted Timer';
+ if(seconds===0){clearInterval(interval);document.body.classList.add('finished');subtitle.textContent='The darkness has arrived';}
+}
+const interval=setInterval(tick,40);
+tick();
+document.getElementById('pause').addEventListener('click',()=>{});
 })();
 </script>
 </body>
