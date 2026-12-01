@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050909">
+<title>THE FINAL COUNTDOWN — Haunted Timer</title>
+<style>
+:root{color-scheme:dark;--green:#a5f5ce;--muted:#81938b;--red:#ff617b}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#030706;color:#d6f6e5;font-family:Georgia,'Times New Roman',serif}
+body{overflow-x:hidden}.scene{position:relative;isolation:isolate;min-height:100svh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 65%,#123629 0,#081a16 35%,#030706 75%)}
+.scene:before{content:"";position:absolute;inset:-25%;pointer-events:none;background:repeating-radial-gradient(ellipse at 45% 70%,transparent 0 32px,#c4ffe607 35px 40px,transparent 45px 83px);filter:blur(16px);animation:drift 18s ease-in-out infinite alternate}
+.scene:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.3;background:repeating-linear-gradient(0deg,#0000 0px,#0000 3px,#000 4px);mix-blend-mode:multiply}
+@keyframes drift{from{transform:translate(-4%,3%) rotate(-4deg)}to{transform:translate(5%,-5%) rotate(7deg)}}
+.fog{position:absolute;width:80vw;height:35vh;bottom:-10vh;border-radius:50%;background:#7fffc522;filter:blur(90px);animation:fog 13s ease-in-out infinite alternate;pointer-events:none}
+.fog.two{bottom:30%;left:-40%;opacity:.4;animation-duration:17s}
+@keyframes fog{to{transform:translateX(25vw) scale(1.3)}}
+.ring{position:absolute;width:min(75vw,700px);aspect-ratio:1;border:1px solid #85ffca21;border-radius:50%;box-shadow:0 0 55px #4fe7ac0d,inset 0 0 55px #4fe7ac08;pointer-events:none}
+.ring:before,.ring:after{content:"";position:absolute;border-radius:50%;inset:8%;border:1px dashed #a6ffd221;animation:spin 65s linear infinite}
+.ring:after{inset:18%;border-style:solid;opacity:.45;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.content{position:relative;z-index:2;width:min(940px,96vw);text-align:center;padding:72px 20px 45px}
+.eyebrow{font:12px/1.5 system-ui,sans-serif;letter-spacing:.6em;color:#b4d9c8;text-transform:uppercase;text-shadow:0 0 16px #6fe2a7}
+h1{font-weight:normal;font-size:clamp(25px,4.5vw,54px);letter-spacing:.2em;margin:18px 0 30px;text-shadow:0 0 25px #7af4af33}
+.clock{font-variant-numeric:tabular-nums;font-family:Georgia,serif;font-size:clamp(82px,16vw,205px);line-height:1.07;letter-spacing:-.06em;color:#c6ffe1;text-shadow:0 0 15px #7bffc67c,0 0 55px #44ff9a45,0 0 110px #3aff9b20;animation:flicker 8s infinite;white-space:nowrap}
+@keyframes flicker{0%,92%,94%,98%,100%{opacity:1}93%{opacity:.6}97%{opacity:.8}}
+.subtitle{font-size:clamp(14px,1.7vw,19px);letter-spacing:.27em;text-transform:uppercase;color:#a0c7b4;margin:15px 0 36px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:13px;font:14px system-ui,sans-serif}
+button,input{font:inherit}button{cursor:pointer;border:1px solid #91f3ba64;background:#082318bd;color:#d0ffe4;border-radius:4px;padding:12px 20px;letter-spacing:.11em;text-transform:uppercase;transition:.2s}
+button:hover,button:focus-visible{background:#145139;box-shadow:0 0 22px #61f9aa35;outline:none}
+button.primary{background:#1b573b;border-color:#a5ffcf}
+button:disabled{opacity:.35;cursor:default}.duration{display:flex;align-items:center;gap:8px;color:#b3d2c3}
+.duration input{width:75px;background:#071b13;border:1px solid #6fa68b;color:#e4ffed;border-radius:4px;padding:11px;text-align:center}
+.hint{font:12px/1.6 system-ui,sans-serif;color:#779184;margin-top:22px}
+.end-message{display:none;font-size:clamp(40px,8vw,112px);color:#ff91a0;text-shadow:0 0 20px #ff3555,0 0 80px #de132d;letter-spacing:.12em;animation:alarm 1s infinite alternate}
+@keyframes alarm{to{filter:brightness(.55);transform:scale(1.03)}}
+.finished .clock{display:none}.finished .end-message{display:block}.finished .scene{background:radial-gradient(ellipse at center,#38101a,#090608 70%)}
+.finished .ring{border-color:#fc678344}.finished .eyebrow{color:#f9b7c1}
+.stars{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#baffdc77 1px,transparent 2px);background-size:123px 89px;opacity:.15}
+@media(max-width:560px){.clock{font-size:clamp(66px,19vw,116px)}.eyebrow{letter-spacing:.3em}.duration{width:100%;justify-content:center}.content{padding-top:55px}.ring{width:110vw}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
+body.recording .controls,body.recording .hint{display:none}
+</style>
+</head>
+<body>
+<main class="scene" id="scene">
+ <div class="stars"></div><div class="fog"></div><div class="fog two"></div><div class="ring"></div>
+ <section class="content" aria-label="Haunted countdown timer">
+  <div class="eyebrow">Something is coming</div>
+  <h1>THE FINAL COUNTDOWN</h1>
+  <div id="clock" class="clock" role="timer" aria-live="off">05:00</div>
+  <div id="end" class="end-message" role="status">TIME IS UP</div>
+  <p class="subtitle" id="subtitle">Every second has a shadow</p>
+  <div class="controls" id="controls">
+   <label class="duration">Minutes <input id="minutes" type="number" min="1" max="999" value="5" aria-label="Countdown duration in minutes"></label>
+   <button class="primary" id="start">Start</button>
+   <button id="pause" disabled>Pause</button>
+   <button id="reset">Reset</button>
+   <button id="fullscreen">Full screen</button>
+   <button id="clean">Hide controls</button>
+  </div>
+  <p class="hint">Space = start/pause · R = reset · H = hide/show controls · F = full screen · Esc = exit full screen</p>
+ </section>
+</main>
+<script>
+(()=>{
+ const scene=document.getElementById('scene'),clock=document.getElementById('clock'),end=document.getElementById('end'),subtitle=document.getElementById('subtitle'),mins=document.getElementById('minutes'),start=document.getElementById('start'),pause=document.getElementById('pause');
+ let remaining=300000,deadline=null,interval=null,running=false,audioCtx=null,announced=false;
+ const format=ms=>{let s=Math.ceil(Math.max(0,ms)/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+ function render(){clock.textContent=format(remaining);document.title=format(remaining)+' — Haunted Timer'}
+ function sound(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const t=audioCtx.currentTime;[0,.18,.36].forEach((d,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(110-i*15,t+d);o.frequency.exponentialRampToValueAtTime(43,t+d+.45);g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.15,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.6);o.connect(g).connect(audioCtx.destination);o.start(t+d);o.stop(t+d+.65)})}catch(e){}}
+ function tick(){if(!running)return;remaining=Math.max(0,deadline-performance.now());render();if(remaining<=0){stop();document.body.classList.add('finished');subtitle.textContent='The darkness has arrived';if(!announced){sound();announced=true}}}
+ function stop(){running=false;clearInterval(interval);interval=null;deadline=null;start.disabled=false;pause.disabled=true;start.textContent=remaining<=0?'Restart':'Resume'}
+ function begin(){if(remaining<=0){remaining=duration();document.body.classList.remove('finished');subtitle.textContent='Every second has a shadow';announced=false}if(running)return;running=true;deadline=performance.now()+remaining;start.disabled=true;pause.disabled=false;interval=setInterval(tick,40);tick()}
+ function duration(){return Math.max(1,Math.min(999,Number(mins.value)||5))*60000}
+ function reset(){stop();remaining=duration();announced=false;document.body.classList.remove('finished');subtitle.textContent='Every second has a shadow';start.textContent='Start';render()}
+ start.addEventListener('click',begin);pause.addEventListener('click',()=>{if(!running)return;tick();stop()});document.getElementById('reset').addEventListener('click',reset);mins.addEventListener('change',()=>{if(!running)reset()});
+ document.getElementById('fullscreen').addEventListener('click',()=>{if(!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>{})}else{document.exitFullscreen?.().catch(()=>{})}});
+ const toggle=()=>document.body.classList.toggle('recording');document.getElementById('clean').addEventListener('click',toggle);
+ document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.code==='Space'){e.preventDefault();running?(tick(),stop()):begin()}else if(e.key.toLowerCase()==='r')reset();else if(e.key.toLowerCase()==='h')toggle();else if(e.key.toLowerCase()==='f')document.getElementById('fullscreen').click()});
+ render();
+})();
+</script>
+</body>
+</html>
