@@ -57,19 +57,23 @@ body.recording .controls,body.recording .hint{display:none}
 <script>
 (()=>{
 const clock=document.getElementById('clock'),subtitle=document.getElementById('subtitle');
-const deadline=performance.now()+60000;
+let deadline=performance.now()+60000;
 function tick(){
  const seconds=Math.ceil(Math.max(0,deadline-performance.now())/1000);
  const value=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
  clock.textContent=value;document.title=value+' — Haunted Timer';
  if(seconds===0){clearInterval(interval);document.body.classList.add('finished');subtitle.textContent='The darkness has arrived';}
 }
-const interval=setInterval(tick,40);
+let interval=setInterval(tick,40);
 tick();
-let frozen=false;
-function freeze(){if(frozen||document.body.classList.contains('finished'))return;tick();clearInterval(interval);frozen=true;}
-document.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();freeze();}});
-document.addEventListener('click',e=>{if(!e.target.closest('#pause'))freeze();});
+let frozen=false,remaining=60000;
+function toggle(){
+ if(document.body.classList.contains('finished'))return;
+ if(frozen){deadline=performance.now()+remaining;frozen=false;interval=setInterval(tick,40);tick();}
+ else{remaining=Math.max(0,deadline-performance.now());tick();clearInterval(interval);frozen=true;}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!e.repeat)toggle();}});
+document.addEventListener('click',e=>{if(!e.target.closest('#pause'))toggle();});
 })();
 </script>
 </body>
