@@ -66,7 +66,10 @@ function tick(){
 }
 const interval=setInterval(tick,40);
 tick();
-document.getElementById('pause').addEventListener('click',()=>{});
+let frozen=false;
+function freeze(){if(frozen||document.body.classList.contains('finished'))return;tick();clearInterval(interval);frozen=true;}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();freeze();}});
+document.addEventListener('click',e=>{if(!e.target.closest('#pause'))freeze();});
 })();
 </script>
 </body>
